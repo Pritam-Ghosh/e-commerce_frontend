@@ -29,7 +29,7 @@ export default function Navbar() {
     <header className="sticky top-0 z-50 w-full border-b border-gray-100 bg-white">
       <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-5 px-4 py-3 sm:px-6 lg:px-8">
 
-        {/* Logo */}
+
         <Link href="/" className="flex shrink-0 items-center gap-2">
           <ShoppingBag
             size={29}
@@ -41,7 +41,6 @@ export default function Navbar() {
           </span>
         </Link>
 
-        {/* Desktop Navigation */}
         <nav className="hidden items-center gap-6 lg:flex xl:gap-8">
           {navLinks.map((link) => (
             <Link
@@ -55,7 +54,7 @@ export default function Navbar() {
           ))}
         </nav>
 
-        {/* Desktop Search */}
+
         <div className="hidden h-10 max-w-[290px] flex-1 items-center gap-2 rounded-full border border-gray-200 bg-gray-50 px-4 md:flex">
           <Search size={19} className="shrink-0 text-gray-600" />
           <input
@@ -65,10 +64,10 @@ export default function Navbar() {
           />
         </div>
 
-        {/* Actions */}
+   
         <div className="flex shrink-0 items-center gap-3 sm:gap-5">
 
-          {/* Wishlist */}
+
           <Link
             href="/wishlist"
             aria-label="Wishlist"
@@ -77,7 +76,6 @@ export default function Navbar() {
             <Heart size={22} />
           </Link>
 
-          {/* Cart */}
           <Link
             href="/cart"
             aria-label="Shopping cart"
@@ -90,16 +88,16 @@ export default function Navbar() {
             </span>
           </Link>
 
-          {/* Profile */}
+
           <Link
-            href="/profile"
+            href="/login"
             aria-label="My account"
             className="hidden text-gray-800 transition hover:text-blue-600 sm:block"
           >
             <UserRound size={22} />
           </Link>
 
-          {/* Mobile Menu Button */}
+
           <button
             onClick={() => setMenuOpen(!menuOpen)}
             aria-label={menuOpen ? "Close menu" : "Open menu"}
@@ -111,7 +109,7 @@ export default function Navbar() {
         </div>
       </div>
 
-      {/* Mobile Search */}
+
       <div className="px-4 pb-3 md:hidden">
         <div className="flex h-10 items-center gap-2 rounded-full border border-gray-200 bg-gray-50 px-4">
           <Search size={18} className="text-gray-500" />
@@ -123,7 +121,7 @@ export default function Navbar() {
         </div>
       </div>
 
-      {/* Mobile Navigation */}
+
       {menuOpen && (
         <nav className="border-t border-gray-100 bg-white px-5 py-3 shadow-lg lg:hidden">
           <div className="mx-auto flex max-w-[1400px] flex-col">

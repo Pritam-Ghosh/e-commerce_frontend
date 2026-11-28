@@ -1,10 +1,15 @@
 import { configureStore } from "@reduxjs/toolkit";
-import shoppingCartSlice from "../slice/CartSlice";
 
-const store = configureStore({
-    reducer: shoppingCartSlice
-})
+import useReducer from "../slice/UserSlice";
 
- export default store
+export const makeStore = () => {
+    return configureStore({
+        reducer: {
+            user: useReducer
+        },
+          // Disable Redux DevTools temporarily
+    devTools: false,
+    })
+}
 
- 
+

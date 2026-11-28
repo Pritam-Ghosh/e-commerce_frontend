@@ -13,25 +13,65 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 
+import { api, ENDPOINT } from "../../../lib/api"
+
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useRouter } from "next/navigation";
 
 export default function SignupPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [loading, setLoading] = useState(false)
 
-  const handleSubmit = (event) => {
+  const router = useRouter()
+
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    password: "",
+    confirmPassword: "",
+  });
+
+  const handleChange = (e) => {
+    const { name, value } = e.target
+
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+    }))
+  }
+
+  const handleSubmit = async (event) => {
     event.preventDefault();
 
-    // Backend signup integration will be added later.
+    try {
+      setLoading(true)
+      const resp = await api.post(ENDPOINT.signup,
+        formData
+      )
+
+      if (resp.data.status === "success") {
+        console.log("resp: ", resp)
+        alert("signup success")
+        router.push("/")
+      }
+
+    } catch (err) {
+      console.log(err.message)
+
+    } finally {
+      setLoading(false)
+    }
+
   };
 
   return (
     <section className="flex min-h-screen items-center justify-center bg-gray-50 px-4 py-10">
       <Card className="w-full max-w-md shadow-lg">
 
-        {/* Header */}
+
         <CardHeader className="space-y-3 text-center">
           <Link href="/" className="mx-auto flex items-center gap-2">
             <ShoppingBag className="h-8 w-8 text-blue-600" />
@@ -49,11 +89,11 @@ export default function SignupPage() {
           </CardDescription>
         </CardHeader>
 
-        {/* Signup Form */}
+
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
 
-            {/* Full Name */}
+
             <div className="space-y-2">
               <Label htmlFor="name">Full Name</Label>
               <Input
@@ -62,10 +102,13 @@ export default function SignupPage() {
                 placeholder="Enter your full name"
                 autoComplete="name"
                 required
+                name="name"
+                value={formData.name}
+                onChange={handleChange}
               />
             </div>
 
-            {/* Email */}
+
             <div className="space-y-2">
               <Label htmlFor="email">Email Address</Label>
               <Input
@@ -74,10 +117,13 @@ export default function SignupPage() {
                 placeholder="you@example.com"
                 autoComplete="email"
                 required
+                name="email"
+                value={formData.email}
+                onChange={handleChange}
               />
             </div>
 
-            {/* Password */}
+     
             <div className="space-y-2">
               <Label htmlFor="password">Password</Label>
 
@@ -90,6 +136,9 @@ export default function SignupPage() {
                   className="pr-10"
                   required
                   minLength={8}
+                  name="password"
+                  value={formData.password}
+                  onChange={handleChange}
                 />
 
                 <button
@@ -107,7 +156,7 @@ export default function SignupPage() {
               </div>
             </div>
 
-            {/* Confirm Password */}
+        
             <div className="space-y-2">
               <Label htmlFor="confirmPassword">
                 Confirm Password
@@ -122,6 +171,9 @@ export default function SignupPage() {
                   className="pr-10"
                   required
                   minLength={8}
+                  name="confirmPassword"
+                  value={formData.confirmPassword}
+                  onChange={handleChange}
                 />
 
                 <button
@@ -145,7 +197,7 @@ export default function SignupPage() {
               </div>
             </div>
 
-            {/* Terms */}
+
             <div className="flex items-start gap-2">
               <input
                 id="terms"
@@ -162,13 +214,13 @@ export default function SignupPage() {
               </Label>
             </div>
 
-            {/* Submit */}
+
             <Button type="submit" className="w-full">
               Create Account
             </Button>
           </form>
 
-          {/* Login Link */}
+
           <div className="mt-6 text-center text-sm text-gray-500">
             Already have an account?{" "}
             <Link

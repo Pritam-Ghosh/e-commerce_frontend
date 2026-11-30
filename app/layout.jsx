@@ -1,5 +1,5 @@
 import "./globals.css";
-import Header from "@/components/atom/Header"
+import ConditionalHeader from "@/components/atom/ConditionalHeader"
 import Footer from "@/components/atom/Footer"
 import StoreProvider from "@/provider/StoreProvider"
 export default function RootLayout({ children }) {
@@ -9,7 +9,7 @@ export default function RootLayout({ children }) {
     >
       <body>
         <StoreProvider>
-          <Header />
+          <ConditionalHeader />
           {children}
           <Footer />
         </StoreProvider>

@@ -76,7 +76,7 @@ function ProductDetails({ product }) {
                     : "border-gray-200"
                 }`}
               >
-                <img
+              <Image
                   src={image}
                   alt={`${product.name} view ${index + 1}`}
                   className="h-full w-full object-contain"
@@ -88,7 +88,7 @@ function ProductDetails({ product }) {
           {/* Main Image */}
           <div className="order-1 flex min-h-[350px] flex-1 items-center justify-center rounded-xl border bg-white p-5 sm:order-2 lg:min-h-[520px]">
             {selectedImage ? (
-              <img
+           <Image
                 src={selectedImage}
                 alt={product.name}
                 className="max-h-[480px] w-full object-contain"

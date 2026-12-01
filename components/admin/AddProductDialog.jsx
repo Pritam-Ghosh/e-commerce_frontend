@@ -164,7 +164,7 @@ export default function AddProductDialog({ categoryName }) {
               {imagePreview ? (
                 <div className="flex flex-col items-center">
                   <div className="relative">
-                    <img
+              <Image
                       src={imagePreview}
                       alt="Product preview"
                       className="h-40 w-40 rounded-lg border object-cover"

@@ -1,17 +1,7 @@
 
 export const products = [
   // ELECTRONICS
-  {
-    id: "101",
-    name: "Samsung Galaxy S25",
-    subtitle: "12GB RAM | 256GB Storage",
-    brand: "Samsung",
-    category: "electronics",
-    price: 74999,
-    oldPrice: 84999,
-    image: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=600",
-    inStock: true,
-  },
+
   {
     id: "102",
     name: "Sony Wireless Headphones",
@@ -20,7 +10,7 @@ export const products = [
     category: "electronics",
     price: 4999,
     oldPrice: 6999,
-    image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600",
+    image: "/cola.jpg",
     inStock: true,
   },
   {
@@ -31,7 +21,7 @@ export const products = [
     category: "electronics",
     price: 29999,
     oldPrice: 34999,
-    image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600",
+    image: "/cola.jpg",
     inStock: true,
   },
   {
@@ -42,7 +32,7 @@ export const products = [
     category: "electronics",
     price: 1499,
     oldPrice: 1999,
-    image: "https://images.unsplash.com/photo-1527814050087-3793815479db?w=600",
+    image: "/cola.jpg",
     inStock: true,
   },
 
@@ -55,7 +45,7 @@ export const products = [
     category: "fashion",
     price: 3499,
     oldPrice: 4999,
-    image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600",
+    image: "/cola.jpg",
     inStock: true,
   },
   {
@@ -66,7 +56,7 @@ export const products = [
     category: "fashion",
     price: 999,
     oldPrice: 1499,
-    image: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=600",
+    image: "/cola.jpg",
     inStock: true,
   },
   {
@@ -77,7 +67,7 @@ export const products = [
     category: "fashion",
     price: 2199,
     oldPrice: 2999,
-    image: "https://images.unsplash.com/photo-1525966222134-fcfa99b8ae77?w=600",
+    image: "/cola.jpg",
     inStock: true,
   },
   {
@@ -88,7 +78,7 @@ export const products = [
     category: "fashion",
     price: 1999,
     oldPrice: 2999,
-    image: "https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=600",
+    image: "/cola.jpg",
     inStock: false,
   },
 
@@ -101,42 +91,8 @@ export const products = [
     category: "mobiles",
     price: 69999,
     oldPrice: 79999,
-    image: "https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=600",
+    image: "/cola.jpg",
     inStock: true,
   },
-  {
-    id: "302",
-    name: "Google Pixel",
-    subtitle: "128GB | OLED Display",
-    brand: "Google",
-    category: "mobiles",
-    price: 49999,
-    oldPrice: 54999,
-    image: "https://images.unsplash.com/photo-1598327105666-5b89351aff97?w=600",
-    inStock: true,
-  },
-
-  // SHOES
-  {
-    id: "401",
-    name: "Adidas Running Shoes",
-    subtitle: "Comfortable Running Shoes",
-    brand: "Adidas",
-    category: "shoes",
-    price: 2799,
-    oldPrice: 3999,
-    image: "https://images.unsplash.com/photo-1608231387042-66d1773070a5?w=600",
-    inStock: true,
-  },
-  {
-    id: "402",
-    name: "Casual Sports Sneakers",
-    subtitle: "Daily Wear Collection",
-    brand: "Puma",
-    category: "shoes",
-    price: 1899,
-    oldPrice: 2499,
-    image: "https://images.unsplash.com/photo-1495555961986-6d4c1ecb7be3?w=600",
-    inStock: true,
-  },
+  
 ];

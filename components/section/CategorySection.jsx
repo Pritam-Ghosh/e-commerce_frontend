@@ -52,11 +52,11 @@ export default function CategorySection({ categories = [] }) {
           const Icon = category.icon;
 
           return (
-       <Link
-    href={`/categories/${category.slug}`}
-    key={category.slug}
-    className="block"
-  >
+            <Link
+              href={`/categories/${category.slug}`}
+              key={category.slug}
+              className="block"
+            >
               <Card
                 className={`${category.color} h-full cursor-pointer rounded-2xl border-0 shadow-sm transition-all duration-300 hover:-translate-y-2 hover:shadow-lg`}
               >
@@ -64,11 +64,11 @@ export default function CategorySection({ categories = [] }) {
 
                   {/* Category Icon */}
                   <div className="flex h-14 w-14 items-center justify-center transition-transform duration-300 group-hover:scale-110">
-                    <Icon
+                    {/* <Icon
                       size={43}
                       strokeWidth={1.7}
                       className={category.iconColor}
-                    />
+                    /> */}
                   </div>
 
                   {/* Category Name */}

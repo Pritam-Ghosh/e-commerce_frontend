@@ -16,7 +16,7 @@ const initialWishlist = [
     brand: "Samsung",
     price: 74999,
     oldPrice: 84999,
-    image: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=600",
+    image: "/cola.jpg",
     inStock: true,
   },
   {
@@ -25,7 +25,7 @@ const initialWishlist = [
     brand: "Sony",
     price: 4999,
     oldPrice: 6999,
-    image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600",
+    image: "/cola.jpg",
     inStock: true,
   },
   {
@@ -34,7 +34,7 @@ const initialWishlist = [
     brand: "Apple",
     price: 29999,
     oldPrice: 34999,
-    image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600",
+    image: "/cola.jpg",
     inStock: false,
   },
 ];
@@ -80,7 +80,7 @@ export default function WishlistPage() {
                   {/* Product Image */}
                   <div className="relative flex h-56 items-center justify-center bg-gray-100 p-5">
                     <Link href={`/products/${product.id}`}>
-                      <img
+                  <Image
                         src={product.image}
                         alt={product.name}
                         width={300}

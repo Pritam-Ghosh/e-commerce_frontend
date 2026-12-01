@@ -4,8 +4,8 @@
 import React, { useMemo, useState } from "react";
 import ProductCard from "@/components/atom/ProductCard";
 import { products } from "../../data/products";
-
-
+import { api, ENDPOINT } from "../../lib/api"
+import { useParams } from 'next/navigation'
 const categoryNames = {
   electronics: "Electronics",
   fashion: "Fashion",
@@ -14,21 +14,32 @@ const categoryNames = {
 };
 
 function CategoryListing({ categorySlug }) {
+  
   const [selectedBrands, setSelectedBrands] = useState([]);
   const [sortBy, setSortBy] = useState("relevance");
-const [maxPrice, setMaxPrice] = useState(200000);
+  const [maxPrice, setMaxPrice] = useState(200000);
   const [inStockOnly, setInStockOnly] = useState(false);
+
+  const handleGetProduct = async () => {
+    try {
+      const id = useParams()
+      const resp = api.get(ENDPOINT.product, { id })
+    } catch (err) {
+
+    }
+  }
+
 
   const categoryName =
     categoryNames[categorySlug] ||
     categorySlug.replace(/-/g, " ");
 
   // Get products for the selected category
-const categoryProducts = useMemo(() => {
-  return products.filter(
-    (product) => product.category === categorySlug
-  );
-}, [categorySlug]);
+  const categoryProducts = useMemo(() => {
+    return products.filter(
+      (product) => product.category === categorySlug
+    );
+  }, [categorySlug]);
 
   // Get available brands for this category
   const brands = [
@@ -80,7 +91,7 @@ const categoryProducts = useMemo(() => {
 
   const clearFilters = () => {
     setSelectedBrands([]);
-setMaxPrice(200000);
+    setMaxPrice(200000);
     setInStockOnly(false);
     setSortBy("relevance");
   };
@@ -141,7 +152,7 @@ setMaxPrice(200000);
             <input
               type="range"
               min="500"
-max="200000"
+              max="200000"
               step="500"
               value={maxPrice}
               onChange={(event) =>

@@ -118,14 +118,14 @@ export default function HeroSection() {
 
           {/* Shopping Image */}
           <div className="relative h-full w-full overflow-hidden rounded-[45%_45%_12%_12%]">
-            <img
-              src="https://images.unsplash.com/photo-1483985988355-763728e1935b?w=1000&q=90"
+   {/* <Image
+              src="./"
               alt="Fashion shopping collection"
               fill
               priority
               sizes="(max-width: 768px) 100vw, 50vw"
               className="object-cover object-center"
-            />
+            /> */}
           </div>
 
         </div>

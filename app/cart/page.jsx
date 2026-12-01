@@ -23,7 +23,7 @@ const initialCart = [
     price: 74999,
     oldPrice: 84999,
     image:
-      "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=600",
+      "/cola.jpg",
     quantity: 1,
     inStock: true,
   },
@@ -34,7 +34,7 @@ const initialCart = [
     price: 4999,
     oldPrice: 6999,
     image:
-      "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600",
+      "/cola.jpg",
     quantity: 2,
     inStock: true,
   },
@@ -152,7 +152,7 @@ export default function CartPage() {
                   >
                     {/* Product Image */}
                     <div className="relative h-36 w-full shrink-0 overflow-hidden rounded-xl bg-gray-100 sm:w-36">
-                      <img
+             <Image
                         src={item.image}
                         alt={item.name}
                         fill

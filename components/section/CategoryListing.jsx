@@ -1,9 +1,9 @@
 
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import ProductCard from "@/components/atom/ProductCard";
-import { products } from "../../data/products";
+
 import { api, ENDPOINT } from "../../lib/api"
 import { useParams } from 'next/navigation'
 const categoryNames = {
@@ -14,39 +14,62 @@ const categoryNames = {
 };
 
 function CategoryListing({ categorySlug }) {
-  
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
   const [selectedBrands, setSelectedBrands] = useState([]);
   const [sortBy, setSortBy] = useState("relevance");
   const [maxPrice, setMaxPrice] = useState(200000);
   const [inStockOnly, setInStockOnly] = useState(false);
 
-  const handleGetProduct = async () => {
-    try {
-      const id = useParams()
-      const resp = api.get(ENDPOINT.product, { id })
-    } catch (err) {
+  useEffect(() => {
+    const fetchCategoryProducts = async () => {
+      try {
+        setLoading(true);
+        setError("");
 
+        const resp = await api.get(
+          ENDPOINT.productsByCategory(categorySlug)
+        );
+
+        setProducts(resp.data.products || []);
+
+      } catch (err) {
+        console.error(
+          "Category Product Error:",
+          err.resp?.data || err.message
+        );
+
+        setProducts([]);
+        setError("Failed to load products.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    if (categorySlug) {
+      fetchCategoryProducts();
     }
-  }
+  }, [categorySlug]);
 
 
   const categoryName =
     categoryNames[categorySlug] ||
     categorySlug.replace(/-/g, " ");
 
-  // Get products for the selected category
-  const categoryProducts = useMemo(() => {
-    return products.filter(
-      (product) => product.category === categorySlug
-    );
-  }, [categorySlug]);
 
-  // Get available brands for this category
+  const categoryProducts = products;
+
+
   const brands = [
-    ...new Set(categoryProducts.map((product) => product.brand)),
+    ...new Set(
+      categoryProducts
+        .map((product) => product.brand)
+        .filter(Boolean)
+    ),
   ];
 
-  // Filter and sort products
   const filteredProducts = useMemo(() => {
     let result = [...categoryProducts];
 
@@ -99,7 +122,7 @@ function CategoryListing({ categorySlug }) {
   return (
     <div className="min-h-screen bg-gray-50 px-4 py-6 md:px-8">
 
-      {/* Breadcrumb */}
+
       <div className="mb-5 text-sm text-gray-500">
         Home <span className="mx-2">›</span>
         Shop <span className="mx-2">›</span>
@@ -110,7 +133,7 @@ function CategoryListing({ categorySlug }) {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[250px_1fr]">
 
-        {/* Filter Sidebar */}
+
         <aside className="h-fit rounded-xl border bg-white">
           <div className="flex items-center justify-between border-b p-4">
             <h2 className="text-lg font-semibold">Filters</h2>
@@ -123,7 +146,7 @@ function CategoryListing({ categorySlug }) {
             </button>
           </div>
 
-          {/* Brand Filter */}
+
           <div className="border-b p-4">
             <h3 className="mb-4 font-semibold">Brand</h3>
 
@@ -145,7 +168,7 @@ function CategoryListing({ categorySlug }) {
             </div>
           </div>
 
-          {/* Price Filter */}
+
           <div className="border-b p-4">
             <h3 className="mb-3 font-semibold">Maximum Price</h3>
 
@@ -167,7 +190,7 @@ function CategoryListing({ categorySlug }) {
             </div>
           </div>
 
-          {/* Availability Filter */}
+
           <div className="p-4">
             <label className="flex cursor-pointer items-center gap-3 text-sm">
               <input
@@ -183,10 +206,10 @@ function CategoryListing({ categorySlug }) {
           </div>
         </aside>
 
-        {/* Product Listing */}
+
         <section className="min-w-0">
 
-          {/* Heading and Sort */}
+
           <div className="mb-5 flex flex-col justify-between gap-4 rounded-xl border bg-white p-4 sm:flex-row sm:items-center">
             <div>
               <h1 className="text-xl font-bold capitalize">
@@ -221,15 +244,30 @@ function CategoryListing({ categorySlug }) {
             </div>
           </div>
 
-          {/* Products Grid */}
+
           {filteredProducts.length > 0 ? (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-              {filteredProducts.map((product) => (
-                <ProductCard
-                  key={product.id}
-                  product={product}
-                />
-              ))}
+              {loading ? (
+                <p className="py-10 text-center">Loading products...</p>
+              ) : error ? (
+                <p className="py-10 text-center text-red-500">{error}</p>
+              ) : filteredProducts.length > 0 ? (
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+                  {filteredProducts.map((product) => (
+                    <ProductCard
+                      key={product._id}
+                      product={{
+                        ...product,
+                        id: product._id,
+                        image: product.images?.[0]?.url || "/placeholder.png",
+                        inStock: product.stock > 0,
+                      }}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <p className="py-10 text-center">No products found.</p>
+              )}
             </div>
           ) : (
             <div className="flex min-h-[300px] flex-col items-center justify-center rounded-xl border bg-white p-8 text-center">

@@ -37,7 +37,7 @@ export default function ProductTable({ products = [], title = "All Products" }) 
               <tr key={product.id} className="hover:bg-gray-50">
                 <td className="px-5 py-4">
                   <div className="flex items-center gap-3">
-               <Image
+               <img
                       src={product.image}
                       alt={product.name}
                       className="h-12 w-12 rounded-lg border object-cover"

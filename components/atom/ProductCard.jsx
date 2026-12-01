@@ -40,19 +40,26 @@ function ProductCard({ product }) {
       href={`/products/${product._id || product.id}`}
       className="block"
     >
-      <div className="w-full min-w-0 max-w-none overflow-hidden rounded-xl border bg-white p-3 shadow-sm">
+      <div className="w-[300px] min-w-0 max-w-none overflow-hidden rounded-xl border bg-white p-3 shadow-sm">
 
         {/* Product Image */}
         <div className="mb-3 flex h-[220px] items-center justify-center overflow-hidden rounded-lg bg-gray-100">
           {product.image ? (
-            <Image
-        src={product.image}
-        alt={product.name || "Product"}
-        width={500}
-        height={500}
-        className="h-full w-full object-cover"
-    />
-    
+    //         <Image
+    //     src={product.image}
+    //     alt={product.name || "Product"}
+    //     width={500}
+    //     height={500}
+    //     className="h-full w-full object-cover"
+    // />
+<figure className="abc">
+  <img
+    src={product.image}
+    alt={product.name || "Product"}
+    className="block h-full w-full object-contain"
+  />
+</figure>
+
        
           ) : (
             <span className="text-sm text-gray-400">

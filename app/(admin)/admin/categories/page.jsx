@@ -13,73 +13,6 @@ import {
   FolderTree,
 } from "lucide-react";
 import {api,ENDPOINT} from "../../../../lib/api" 
-// let categories = [
-//   {
-//     name: "Fashion",
-//     slug: "fashion",
-//     icon: Shirt,
-//     color: "bg-emerald-50",
-//     iconColor: "text-emerald-600",
-//     products: 245,
-//   },
-//   {
-//     name: "Electronics",
-//     slug: "electronics",
-//     icon: Headphones,
-//     color: "bg-sky-50",
-//     iconColor: "text-sky-600",
-//     products: 180,
-//   },
-//   {
-//     name: "Mobiles",
-//     slug: "mobiles",
-//     icon: Smartphone,
-//     color: "bg-purple-50",
-//     iconColor: "text-purple-600",
-//     products: 120,
-//   },
-//   {
-//     name: "Laptops",
-//     slug: "laptops",
-//     icon: Laptop,
-//     color: "bg-violet-50",
-//     iconColor: "text-violet-600",
-//     products: 85,
-//   },
-//   {
-//     name: "Home & Living",
-//     slug: "home-living",
-//     icon: Sofa,
-//     color: "bg-amber-50",
-//     iconColor: "text-amber-600",
-//     products: 96,
-//   },
-//   {
-//     name: "Beauty",
-//     slug: "beauty",
-//     icon: Sparkles,
-//     color: "bg-pink-50",
-//     iconColor: "text-pink-600",
-//     products: 75,
-//   },
-//   {
-//     name: "Sports",
-//     slug: "sports",
-//     icon: Dumbbell,
-//     color: "bg-orange-50",
-//     iconColor: "text-orange-600",
-//     products: 68,
-//   },
-//   {
-//     name: "Books",
-//     slug: "books",
-//     icon: BookOpen,
-//     color: "bg-yellow-50",
-//     iconColor: "text-yellow-600",
-//     products: 50,
-//   },
-// ];
-
 
 
 
@@ -92,7 +25,7 @@ export default async function AdminCategoriesPage() {
 const resp = await api.get(ENDPOINT.allCategory);
 categories = resp.data.categories
    }catch(err){
- console.error("Category API Error:", error.message);
+ console.log("Category API Error:", err.message);
    }
 
 

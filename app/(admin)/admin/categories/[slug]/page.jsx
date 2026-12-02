@@ -8,6 +8,7 @@ import { api, ENDPOINT } from "../../../../../lib/api";
 export default async function CategoryProductsPage({ params }) {
   const { slug } = await params;
 
+  let currentCategory = null;
   let categoryProducts = [];
 
   try {
@@ -15,16 +16,34 @@ export default async function CategoryProductsPage({ params }) {
       ENDPOINT.productsByCategory(slug)
     );
 
+    currentCategory = response.data.category || null;
     categoryProducts = response.data.products || [];
 
   } catch (error) {
-    console.error(
+    console.log(
       "Category Products API Error:",
       error.response?.data || error.message
     );
   }
 
-  const categoryName = slug.replace(/-/g, " ");
+  if (!currentCategory) {
+    return (
+      <div className="rounded-xl border border-gray-200 bg-white p-8 text-center">
+        <h2 className="text-xl font-semibold text-gray-900">
+          Category Not Found
+        </h2>
+
+        <Link
+          href="/admin/categories"
+          className="mt-4 inline-flex text-sm text-blue-600 hover:underline"
+        >
+          Back to Categories
+        </Link>
+      </div>
+    );
+  }
+
+  const categoryName = currentCategory.name;
 
   const inStockCount = categoryProducts.filter(
     (product) => product.stock > 0
@@ -47,7 +66,7 @@ export default async function CategoryProductsPage({ params }) {
             Back to Categories
           </Link>
 
-          <h1 className="text-2xl font-semibold capitalize text-gray-900">
+          <h1 className="text-2xl font-semibold text-gray-900">
             {categoryName}
           </h1>
 
@@ -56,7 +75,10 @@ export default async function CategoryProductsPage({ params }) {
           </p>
         </div>
 
-        <AddProductDialog categoryName={categoryName} />
+        <AddProductDialog
+          categoryName={categoryName}
+          categoryId={currentCategory._id}
+        />
       </div>
 
       {/* Product Stats */}

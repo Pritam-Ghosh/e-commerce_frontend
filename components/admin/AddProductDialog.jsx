@@ -1,8 +1,10 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
-import { Plus, ImagePlus, X, Upload } from "lucide-react";
+import {
+  Plus,
+  ImagePlus,
+} from "lucide-react";
 
 import {
   Dialog,
@@ -14,124 +16,141 @@ import {
   DialogClose,
 } from "@/components/ui/dialog";
 
-export default function AddProductDialog({ categoryName }) {
-  const [open, setOpen] = useState(false);
+import { useState } from "react";
+import { api, ENDPOINT } from "../../lib/api";
+
+export default function AddProductDialog({ categoryName, categoryId }) {
   const [imageFile, setImageFile] = useState(null);
   const [imagePreview, setImagePreview] = useState("");
-  const [error, setError] = useState("");
-
   const [formData, setFormData] = useState({
+    image: "",
     name: "",
     description: "",
     price: "",
-    stock: "",
-    category: categoryName || "",
+    stock: ""
   });
-
-  useEffect(() => {
-    setFormData((prev) => ({
-      ...prev,
-      category: categoryName || "",
-    }));
-  }, [categoryName]);
-
-  useEffect(() => {
-    if (!imageFile) {
-      setImagePreview("");
-      return;
-    }
-
-    const previewUrl = URL.createObjectURL(imageFile);
-    setImagePreview(previewUrl);
-
-    return () => URL.revokeObjectURL(previewUrl);
-  }, [imageFile]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
 
     setFormData((prev) => ({
       ...prev,
-      [name]: value,
+      [name]: value
     }));
-
-    setError("");
   };
 
   const handleImageChange = (e) => {
-    const file = e.target.files?.[0];
+  const file = e.target.files?.[0];
 
-    if (!file) return;
+  if (!file) return;
 
-    if (!file.type.startsWith("image/")) {
-      setError("Please select a valid image.");
-      e.target.value = "";
-      return;
+  if (!file.type.startsWith("image/")) {
+    alert("Please select a valid image");
+    return;
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+    alert("Image size must be less than 5 MB");
+    return;
+  }
+
+  setImageFile(file);
+  setImagePreview(URL.createObjectURL(file)); // Add this line
+};
+  // const handleImageChange = (e) => {
+  //   const file = e.target.files?.[0];
+
+  //   if (!file) return;
+
+  //   if (!file.type.startsWith("image/")) {
+  //     alert("Please select a valid image");
+  //     return;
+  //   }
+
+  //   if (file.size > 5 * 1024 * 1024) {
+  //     alert("Image size must be less than 5 MB");
+  //     return;
+  //   }
+
+  //   setImageFile(file);
+  // };
+
+
+
+
+  // const handleCreateProduct = async (e) => {
+  //   e.preventDefault();
+
+  //   try {
+  //     const slug = formData.name
+  //       .toLowerCase()
+  //       .trim()
+  //       .replace(/[^a-z0-9]+/g, "-")
+  //       .replace(/^-|-$/g, "");
+
+  //     const resp = await api.post(ENDPOINT.createProduct, {
+  //       name: formData.name,
+  //       slug,
+  //       description: formData.description,
+  //       price: Number(formData.price),
+  //       stock: Number(formData.stock),
+  //       category: categoryId,
+  //       images: [
+  //         {
+  //           url: formData.image,
+  //           publicId: ""
+  //         }
+  //       ]
+  //     });
+
+  //     if (resp.data.status === "success") {
+  //       alert("Product created successfully!");
+  //     }
+
+  //   } catch (err) {
+  //     console.error(
+  //       "Product Creation Error:",
+  //       err.response?.data || err.message
+  //     );
+
+  //     alert(err.response?.data?.message || err.message);
+  //   }
+  // };
+
+
+  const handleCreateProduct = async (e) => {
+  e.preventDefault();
+
+  try {
+    const data = new FormData();
+
+    data.append("image", imageFile);
+    data.append("name", formData.name);
+    data.append("description", formData.description);
+    data.append("price", formData.price);
+    data.append("stock", formData.stock);
+    data.append("category", categoryId);
+
+    const resp = await api.post(
+      ENDPOINT.createProduct,
+      data
+    );
+
+    if (resp.data.status === "success") {
+      alert("Product created successfully!");
     }
 
-    if (file.size > 5 * 1024 * 1024) {
-      setError("Image size must be less than 5 MB.");
-      e.target.value = "";
-      return;
-    }
+  } catch (err) {
+    console.error(
+      "Product Creation Error:",
+      err.response?.data || err.message
+    );
 
-    setImageFile(file);
-    setError("");
-  };
-
-  const removeImage = () => {
-    setImageFile(null);
-  };
-
-  const resetForm = () => {
-    setFormData({
-      name: "",
-      description: "",
-      price: "",
-      stock: "",
-      category: categoryName || "",
-    });
-
-    setImageFile(null);
-    setError("");
-  };
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    setError("");
-
-    if (!imageFile) {
-      setError("Please upload a product image.");
-      return;
-    }
-
-    const formDataToSubmit = new FormData();
-
-    formDataToSubmit.append("name", formData.name.trim());
-    formDataToSubmit.append("description", formData.description.trim());
-    formDataToSubmit.append("price", formData.price);
-    formDataToSubmit.append("stock", formData.stock);
-    formDataToSubmit.append("category", formData.category);
-    formDataToSubmit.append("image", imageFile);
-
-    // Frontend only: backend integration will be added later.
-    console.log("Product data:", Object.fromEntries(formDataToSubmit));
-
-    resetForm();
-    setOpen(false);
-  };
-
+    alert(err.response?.data?.message || err.message);
+  }
+};
   return (
-    <Dialog
-      open={open}
-      onOpenChange={(value) => {
-        setOpen(value);
-
-        if (!value) {
-          resetForm();
-        }
-      }}
-    >
+    <Dialog>
       <DialogTrigger asChild>
         <button
           type="button"
@@ -153,74 +172,47 @@ export default function AddProductDialog({ categoryName }) {
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-5">
+        <form onSubmit={handleCreateProduct} className="space-y-5">
+
           {/* Product Image */}
           <div>
             <label className="mb-2 block text-sm font-medium text-gray-700">
               Product Image <span className="text-red-500">*</span>
             </label>
 
-            <div className="rounded-xl border-2 border-dashed border-gray-300 p-5">
-              {imagePreview ? (
-                <div className="flex flex-col items-center">
-                  <div className="relative">
-              <Image
-                      src={imagePreview}
-                      alt="Product preview"
-                      className="h-40 w-40 rounded-lg border object-cover"
-                    />
+         <div className="rounded-xl border-2 border-dashed border-gray-300 p-5">
+  {imagePreview ? (
+    <div className="mb-4 flex justify-center">
+      <img
+        src={imagePreview}
+        alt="Product Preview"
+        className="h-32 w-32 rounded-lg object-cover"
+      />
+    </div>
+  ) : (
+    <label className="flex cursor-pointer flex-col items-center justify-center py-5">
+      <div className="mb-3 rounded-full bg-gray-100 p-4">
+        <ImagePlus size={28} className="text-gray-500" />
+      </div>
 
-                    <button
-                      type="button"
-                      onClick={removeImage}
-                      className="absolute -right-2 -top-2 rounded-full bg-red-500 p-1.5 text-white hover:bg-red-600"
-                      aria-label="Remove image"
-                    >
-                      <X size={16} />
-                    </button>
-                  </div>
+      <p className="text-sm font-medium text-gray-700">
+        Click to upload product image
+      </p>
 
-                  <p className="mt-3 max-w-full truncate text-sm text-gray-500">
-                    {imageFile?.name}
-                  </p>
-                </div>
-              ) : (
-                <label className="flex cursor-pointer flex-col items-center justify-center py-5">
-                  <div className="mb-3 rounded-full bg-gray-100 p-4">
-                    <ImagePlus size={28} className="text-gray-500" />
-                  </div>
+      <p className="mt-1 text-xs text-gray-400">
+        PNG, JPG or WEBP (Maximum 5 MB)
+      </p>
 
-                  <p className="text-sm font-medium text-gray-700">
-                    Click to upload product image
-                  </p>
-
-                  <p className="mt-1 text-xs text-gray-400">
-                    PNG, JPG or WEBP (Maximum 5 MB)
-                  </p>
-
-                  <input
-                    type="file"
-                    accept="image/png,image/jpeg,image/webp"
-                    onChange={handleImageChange}
-                    className="hidden"
-                  />
-                </label>
-              )}
-
-              {imagePreview && (
-                <label className="mt-4 flex cursor-pointer items-center justify-center gap-2 text-sm font-medium text-blue-600 hover:text-blue-700">
-                  <Upload size={16} />
-                  Change Image
-
-                  <input
-                    type="file"
-                    accept="image/png,image/jpeg,image/webp"
-                    onChange={handleImageChange}
-                    className="hidden"
-                  />
-                </label>
-              )}
-            </div>
+      <input
+        type="file"
+        name="image"
+        accept="image/png,image/jpeg,image/webp"
+        onChange={handleImageChange}
+        className="hidden"
+      />
+    </label>
+  )}
+</div>
           </div>
 
           {/* Product Name */}
@@ -248,9 +240,9 @@ export default function AddProductDialog({ categoryName }) {
 
             <textarea
               name="description"
+              placeholder="Describe your product..."
               value={formData.description}
               onChange={handleChange}
-              placeholder="Describe your product..."
               rows={4}
               required
               className="w-full resize-none rounded-lg border border-gray-200 px-3 py-2.5 text-sm outline-none transition focus:border-gray-500"
@@ -267,9 +259,9 @@ export default function AddProductDialog({ categoryName }) {
               <input
                 type="number"
                 name="price"
+                placeholder="Enter price"
                 value={formData.price}
                 onChange={handleChange}
-                placeholder="Enter price"
                 min="0.01"
                 step="0.01"
                 required
@@ -285,9 +277,9 @@ export default function AddProductDialog({ categoryName }) {
               <input
                 type="number"
                 name="stock"
+                placeholder="Enter quantity"
                 value={formData.stock}
                 onChange={handleChange}
-                placeholder="Enter quantity"
                 min="0"
                 step="1"
                 required
@@ -304,28 +296,22 @@ export default function AddProductDialog({ categoryName }) {
 
             <input
               type="text"
-              value={formData.category}
+              value={categoryName || ""}
               readOnly
               className="w-full cursor-not-allowed rounded-lg border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-gray-500 outline-none"
             />
           </div>
 
-          {/* Error */}
-          {error && (
-            <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">
-              {error}
-            </p>
-          )}
-
           {/* Actions */}
           <div className="flex justify-end gap-3 border-t border-gray-100 pt-4">
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              className="rounded-lg border border-gray-200 px-4 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
-            >
-              Cancel
-            </button>
+            <DialogClose asChild>
+              <button
+                type="button"
+                className="rounded-lg border border-gray-200 px-4 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
+              >
+                Cancel
+              </button>
+            </DialogClose>
 
             <button
               type="submit"

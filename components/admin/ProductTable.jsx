@@ -30,15 +30,15 @@ export default function ProductTable({ products = [], title = "All Products" }) 
     }
   }
 
-const handleUpdate = (updatedProduct) => {
-  setProductList((prev) =>
-    prev.map((product) =>
-      product._id === updatedProduct._id
-        ? updatedProduct
-        : product
-    )
-  );
-};
+  const handleUpdate = (updatedProduct) => {
+    setProductList((prev) =>
+      prev.map((product) =>
+        product._id === updatedProduct._id
+          ? updatedProduct
+          : product
+      )
+    );
+  };
   return (
     <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">
       <div className="flex items-center justify-between border-b border-gray-100 px-5 py-4">
@@ -63,7 +63,7 @@ const handleUpdate = (updatedProduct) => {
 
           <tbody className="divide-y divide-gray-100">
             {productList.map((product) => (
-   <tr key={product._id} className="hover:bg-gray-50">
+              <tr key={product._id} className="hover:bg-gray-50">
                 <td className="px-5 py-4">
                   <div className="flex items-center gap-3">
                     <img
@@ -78,7 +78,7 @@ const handleUpdate = (updatedProduct) => {
                 </td>
 
                 <td className="px-5 py-4 text-sm text-gray-600">
-        {product.category?.name || product.category}
+                  {product.category?.name || product.category}
                 </td>
 
                 <td className="px-5 py-4 text-sm font-medium text-gray-900">
@@ -104,15 +104,15 @@ const handleUpdate = (updatedProduct) => {
 
                 <td className="px-5 py-4">
                   <div className="flex justify-end gap-2">
-        <EditProductDialog
-  product={product}
-  onUpdate={handleUpdate}
-/>
+                    <EditProductDialog
+                      product={product}
+                      onUpdate={handleUpdate}
+                    />
 
                     <button
                       className="rounded-lg p-2 text-red-500 hover:bg-red-50"
                       title="Delete"
-              onClick={() => handleDelete(product._id)}
+                      onClick={() => handleDelete(product._id)}
                     >
                       <Trash2 size={17} />
                     </button>
@@ -121,7 +121,7 @@ const handleUpdate = (updatedProduct) => {
               </tr>
             ))}
 
-        {productList.length === 0 && (
+            {productList.length === 0 && (
               <tr>
                 <td colSpan={6} className="px-5 py-10 text-center text-sm text-gray-500">
                   No products found.

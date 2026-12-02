@@ -13,6 +13,7 @@ import {
   X,
   ChevronDown,
 } from "lucide-react";
+import { useSelector } from "react-redux";
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -24,7 +25,8 @@ export default function Navbar() {
     { name: "Deals", href: "/deals" },
     { name: "About", href: "/about" },
   ];
-
+  const isLoggedIn = useSelector((state)=>state.user.isLoggedIn);
+  console.log('isLoggedIn',isLoggedIn)
   return (
     <header className="sticky top-0 z-50 w-full border-b border-gray-100 bg-white">
       <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-5 px-4 py-3 sm:px-6 lg:px-8">
@@ -90,7 +92,7 @@ export default function Navbar() {
 
 
           <Link
-            href="/login"
+            href={isLoggedIn ? "/profile": "/login"}
             aria-label="My account"
             className="hidden text-gray-800 transition hover:text-blue-600 sm:block"
           >

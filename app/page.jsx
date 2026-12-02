@@ -5,7 +5,7 @@ import ProductsSection from "@/components/section/ProductsSection";
 import { api, ENDPOINT } from "@/lib/api";
 
 async function Page() {
-let categories = [];
+  let categories = [];
 
   try {
     const response = await api.get(ENDPOINT.allCategory);

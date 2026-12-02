@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { Provider } from "react-redux";
 import { makeStore } from "@/redux/store/store";
 
-export default function StoreProvider({ children }) {
+export default function AuthProviderStoreProvider({ children }) {
   const [store, setStore] = useState(null);
 
   useEffect(() => {

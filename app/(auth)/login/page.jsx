@@ -4,7 +4,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { Eye, EyeOff, ShoppingBag } from "lucide-react";
 
 import {
@@ -26,13 +26,14 @@ export default function LoginPage() {
   const router = useRouter();
   const dispatch = useDispatch();
 
-  // Form states
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  // Login handler
+
+
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -46,6 +47,7 @@ export default function LoginPage() {
 
       if (resp.data.status === "success") {
         dispatch(userLoggedInDetails(resp.data.user));
+        console.log("Login user data:", resp.data.user);
 
         alert(resp.data.message || "Login successful!");
 console.log(resp)

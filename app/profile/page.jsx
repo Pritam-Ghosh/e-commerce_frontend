@@ -8,19 +8,39 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import Link from "next/link";
-
+import { useSelector } from "react-redux";
+import { api, ENDPOINT } from "@/lib/api";
+import { useRouter } from "next/navigation";
+import { useDispatch } from "react-redux";
+import { LogOut } from "lucide-react";
 export default function ProfilePage() {
   const [isEditing, setIsEditing] = useState(false);
-
+  const dispatch = useDispatch();
+  const router = useRouter();
+  const user = useSelector((state) => state.user.user);
+  console.log("user:", user)
   const [profile, setProfile] = useState({
-    fullName: "John Doe",
-    email: "john@example.com",
-    phone: "+91 98765 43210",
-    address: "Kolkata, West Bengal",
+    fullName: user?.name || "",
+    email: user?.email || "",
+    address: "",
     city: "Kolkata",
     state: "West Bengal",
     pincode: "700001",
   });
+
+const handleLogout = async () => {
+  try {
+    const resp = await api.post(ENDPOINT.logout);
+
+    if (resp.data.status === "success") {
+      dispatch(userLoggedOutDetails());
+      router.replace("/login");
+    }
+  } catch (err) {
+    console.error("Logout error:", err);
+    alert(err.response?.data?.message || "Logout failed. Please try again.");
+  }
+};
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -44,33 +64,32 @@ export default function ProfilePage() {
     <main className="min-h-screen bg-gray-50 px-4 py-10">
       <div className="mx-auto max-w-5xl">
 
-        {/* Page Heading */}
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900">
-            My Profile
-          </h1>
-          <p className="mt-2 text-sm text-gray-500">
-            Manage your personal information and account details.
-          </p>
+        <div className="flex items-center justify-between">
+          <div className="mb-8">
+            <h1 className="text-3xl font-bold text-gray-900">
+              My Profile
+            </h1>
+            <p className="mt-2 text-sm text-gray-500">
+              Manage your personal information and account details.
+            </p>
+          </div>
+          <Button
+            variant="destructive"
+            onClick={handleLogout}
+          >
+            <LogOut size={18} className="mr-2" />
+            Logout
+          </Button>
         </div>
-{/* <div className="flex flex-wrap gap-3">
-  <Link href="/login">
-    <Button variant="outline">
-      Login
-    </Button>
-  </Link>
 
-  <Button
-    variant="outline"
-    onClick={() => setIsEditing(!isEditing)}
-  >
-    {isEditing ? "Cancel Editing" : "Edit Profile"}
-  </Button>
-</div> */}
+
+
+
+
         {/* Profile Overview */}
         <Card className="mb-6">
           <CardContent className="flex flex-col items-center gap-5 p-6 sm:flex-row">
-            
+
             <div className="flex h-24 w-24 items-center justify-center rounded-full bg-purple-100 text-3xl font-bold text-purple-700">
               {profile.fullName
                 .split(" ")

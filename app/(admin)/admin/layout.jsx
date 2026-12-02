@@ -16,6 +16,8 @@ import {
   Store,
   LogOut,
 } from "lucide-react";
+import { api, ENDPOINT } from "../../../lib/api";
+import { useRouter } from "next/navigation";
 
 const navigation = [
   {
@@ -23,11 +25,7 @@ const navigation = [
     href: "/admin",
     icon: LayoutDashboard,
   },
-  {
-    name: "Products",
-    href: "/admin/products",
-    icon: Package,
-  },
+
   {
     name: "Categories",
     href: "/admin/categories",
@@ -52,13 +50,26 @@ const navigation = [
 
 export default function AdminLayout({ children }) {
   const pathname = usePathname();
+  const isLoginPage = pathname === "/admin/login";
   const [sidebarOpen, setSidebarOpen] = useState(false);
-
+const router = useRouter()
   const isActive = (href) => {
     if (href === "/admin") return pathname === href;
     return pathname === href || pathname.startsWith(`${href}/`);
   };
+ const handleAdminLogout = async () => {
+  try {
+    await api.post(ENDPOINT.logout);
+  } catch (err) {
+    console.error("Logout error:", err);
+  } finally {
+    router.replace("/admin/login");
+  }
+};
 
+if (isLoginPage) {
+  return <>{children}</>;
+}
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Mobile Overlay */}
@@ -71,9 +82,8 @@ export default function AdminLayout({ children }) {
 
       {/* Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-gray-200 bg-white transition-transform duration-300 lg:translate-x-0 ${
-          sidebarOpen ? "translate-x-0" : "-translate-x-full"
-        }`}
+        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-gray-200 bg-white transition-transform duration-300 lg:translate-x-0 ${sidebarOpen ? "translate-x-0" : "-translate-x-full"
+          }`}
       >
         {/* Logo */}
         <div className="flex h-16 items-center justify-between border-b px-6">
@@ -110,11 +120,10 @@ export default function AdminLayout({ children }) {
                 key={item.href}
                 href={item.href}
                 onClick={() => setSidebarOpen(false)}
-                className={`flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium transition ${
-                  active
+                className={`flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium transition ${active
                     ? "bg-blue-50 text-blue-600"
                     : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
-                }`}
+                  }`}
               >
                 <Icon size={19} />
                 {item.name}
@@ -132,8 +141,10 @@ export default function AdminLayout({ children }) {
             <Store size={19} />
             Visit Store
           </Link>
-
-          <button className="flex w-full items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium text-red-500 hover:bg-red-50">
+          <button
+            onClick={handleAdminLogout}
+            className="flex w-full items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium text-red-500 hover:bg-red-50"
+          >
             <LogOut size={19} />
             Logout
           </button>

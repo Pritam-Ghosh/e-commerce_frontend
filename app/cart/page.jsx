@@ -1,305 +1,189 @@
 
 "use client";
 
-import React, { useState } from "react";
-import Image from "next/image";
-import Link from "next/link";
+import { useSelector, useDispatch } from "react-redux";
+import { useRouter } from "next/navigation";
 import {
-  Minus,
-  Plus,
-  Trash2,
-  ShoppingBag,
-  ArrowRight,
-  ShieldCheck,
-  Truck,
-  Tag,
-} from "lucide-react";
+    removeFromCart,
+    updateCartQuantity,
+} from "@/redux/slice/CartSlice";
 
-const initialCart = [
-  {
-    id: "101",
-    name: "Samsung Galaxy S25",
-    subtitle: "12GB RAM | 256GB Storage",
-    price: 74999,
-    oldPrice: 84999,
-    image:
-      "/cola.jpg",
-    quantity: 1,
-    inStock: true,
-  },
-  {
-    id: "102",
-    name: "Sony Wireless Headphones",
-    subtitle: "Premium Noise Cancellation",
-    price: 4999,
-    oldPrice: 6999,
-    image:
-      "/cola.jpg",
-    quantity: 2,
-    inStock: true,
-  },
-];
+import { Button } from "@/components/ui/button";
 
 export default function CartPage() {
-  const [cartItems, setCartItems] = useState(initialCart);
+    const dispatch = useDispatch();
+    const router = useRouter();
 
-  const updateQuantity = (id, change) => {
-    setCartItems((previous) =>
-      previous.map((item) =>
-        item.id === id
-          ? {
-              ...item,
-              quantity: Math.max(1, item.quantity + change),
-            }
-          : item
-      )
+    const cartItems = useSelector(
+        (state) => state.cart.cartItems
     );
-  };
 
-  const removeItem = (id) => {
-    setCartItems((previous) =>
-      previous.filter((item) => item.id !== id)
+    const loading = useSelector(
+        (state) => state.cart.loading
     );
-  };
 
-  const subtotal = cartItems.reduce(
-    (total, item) => total + item.price * item.quantity,
-    0
-  );
+    const subtotal = cartItems.reduce(
+        (total, item) => total + item.price * item.quantity,
+        0
+    );
 
-  const originalTotal = cartItems.reduce(
-    (total, item) => total + item.oldPrice * item.quantity,
-    0
-  );
+    const handleQuantityChange = (item, quantity) => {
+        if (quantity < 1 || quantity > item.stock) return;
 
-  const discount = originalTotal - subtotal;
-  const deliveryCharge = subtotal >= 500 ? 0 : 49;
-  const grandTotal = subtotal + deliveryCharge;
+        dispatch(
+            updateCartQuantity({
+                productId: item._id,
+                quantity,
+            })
+        );
+    };
 
-  const formatPrice = (price) =>
-    `₹${price.toLocaleString("en-IN")}`;
+    const handleRemove = (productId) => {
+        dispatch(removeFromCart(productId));
+    };
 
-  return (
-    <main className="min-h-screen bg-gray-50 px-4 py-8 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-[1400px]">
+    if (cartItems.length === 0) {
+        return (
+            <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4">
+                <h1 className="text-2xl font-bold">
+                    Your cart is empty
+                </h1>
 
-        {/* Heading */}
-        <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-bold text-gray-900 sm:text-3xl">
-              Shopping Cart
-            </h1>
-            <p className="mt-1 text-sm text-gray-500">
-              Review your products before checkout
-            </p>
-          </div>
+                <p className="text-gray-500">
+                    Add some products to your cart to get started.
+                </p>
 
-          <Link
-            href="/"
-            className="flex items-center gap-2 text-sm font-semibold text-blue-600 hover:text-blue-800"
-          >
-            Continue Shopping
-            <ArrowRight size={17} />
-          </Link>
-        </div>
-
-        {cartItems.length === 0 ? (
-          /* Empty Cart */
-          <div className="flex min-h-[450px] flex-col items-center justify-center rounded-2xl border bg-white p-8 text-center">
-            <div className="mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-blue-50">
-              <ShoppingBag size={38} className="text-blue-600" />
+                <Button onClick={() => router.push("/shop")}>
+                    Continue Shopping
+                </Button>
             </div>
+        );
+    }
 
-            <h2 className="text-xl font-bold text-gray-900">
-              Your cart is empty
-            </h2>
+    return (
+        <main className="mx-auto min-h-screen max-w-6xl px-4 py-10">
+            <h1 className="mb-8 text-3xl font-bold">
+                Shopping Cart
+            </h1>
 
-            <p className="mt-2 text-sm text-gray-500">
-              Looks like you haven't added anything to your cart yet.
-            </p>
+            <div className="grid gap-8 lg:grid-cols-3">
 
-            <Link
-              href="/"
-              className="mt-6 rounded-lg bg-blue-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-blue-700"
-            >
-              Start Shopping
-            </Link>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_360px]">
+                {/* Cart Items */}
+                <div className="space-y-4 lg:col-span-2">
 
-            {/* Cart Products */}
-            <section className="overflow-hidden rounded-2xl border bg-white">
-              <div className="flex items-center justify-between border-b p-5">
-                <h2 className="font-semibold text-gray-900">
-                  Cart Items ({cartItems.length})
-                </h2>
+                    {cartItems.map((item) => {
+                        const productImage = item.images?.[0]?.url;
 
-                <span className="text-sm text-gray-500">
-                  {cartItems.reduce(
-                    (total, item) => total + item.quantity,
-                    0
-                  )}{" "}
-                  pieces
-                </span>
-              </div>
+                        return (
+                            <div
+                                key={item._id}
+                                className="flex flex-wrap items-center gap-4 rounded-xl border bg-white p-4"
+                            >
 
-              <div className="divide-y">
-                {cartItems.map((item) => (
-                  <div
-                    key={item.id}
-                    className="flex flex-col gap-4 p-5 sm:flex-row"
-                  >
-                    {/* Product Image */}
-                    <div className="relative h-36 w-full shrink-0 overflow-hidden rounded-xl bg-gray-100 sm:w-36">
-             <Image
-                        src={item.image}
-                        alt={item.name}
-                        fill
-                        sizes="144px"
-                        className="object-contain p-2"
-                      />
+                                {/* Product Image */}
+                                {productImage && (
+                                    <img
+                                        src={productImage}
+                                        alt={item.name}
+                                        className="h-20 w-20 rounded-lg object-contain"
+                                    />
+                                )}
+
+                                {/* Product Information */}
+                                <div className="min-w-[120px] flex-1">
+                                    <h2 className="font-semibold">
+                                        {item.name}
+                                    </h2>
+
+                                    <p className="text-gray-500">
+                                        ₹{item.price}
+                                    </p>
+                                </div>
+
+                                {/* Quantity Selector */}
+                                <div className="flex items-center gap-3">
+
+                                    <Button
+                                        variant="outline"
+                                        size="sm"
+                                        disabled={loading || item.quantity <= 1}
+                                        onClick={() =>
+                                            handleQuantityChange(
+                                                item,
+                                                item.quantity - 1
+                                            )
+                                        }
+                                    >
+                                        -
+                                    </Button>
+
+                                    <span>{item.quantity}</span>
+
+                                    <Button
+                                        variant="outline"
+                                        size="sm"
+                                        disabled={
+                                            loading ||
+                                            item.quantity >= item.stock
+                                        }
+                                        onClick={() =>
+                                            handleQuantityChange(
+                                                item,
+                                                item.quantity + 1
+                                            )
+                                        }
+                                    >
+                                        +
+                                    </Button>
+
+                                </div>
+
+                                {/* Item Total */}
+                                <p className="font-semibold">
+                                    ₹{item.price * item.quantity}
+                                </p>
+
+                                {/* Remove Product */}
+                                <Button
+                                    variant="destructive"
+                                    size="sm"
+                                    disabled={loading}
+                                    onClick={() =>
+                                        handleRemove(item._id)
+                                    }
+                                >
+                                    Remove
+                                </Button>
+
+                            </div>
+                        );
+                    })}
+
+                </div>
+
+                {/* Order Summary */}
+                <div className="h-fit rounded-xl border bg-white p-6">
+
+                    <h2 className="mb-5 text-xl font-bold">
+                        Order Summary
+                    </h2>
+
+                    <div className="flex justify-between border-b pb-4">
+                        <span>Subtotal</span>
+                        <span>₹{subtotal.toFixed(2)}</span>
                     </div>
 
-                    {/* Product Details */}
-                    <div className="flex flex-1 flex-col justify-between gap-4">
-                      <div>
-                        <Link
-                          href={`/products/${item.id}`}
-                          className="font-semibold text-gray-900 hover:text-blue-600"
-                        >
-                          {item.name}
-                        </Link>
-
-                        <p className="mt-1 text-sm text-gray-500">
-                          {item.subtitle}
-                        </p>
-
-                        <p className="mt-2 text-sm font-medium text-green-600">
-                          In Stock
-                        </p>
-                      </div>
-
-                      <div className="flex flex-wrap items-center justify-between gap-4">
-                        {/* Quantity */}
-                        <div className="flex items-center gap-3 rounded-lg border px-3 py-2">
-                          <button
-                            onClick={() => updateQuantity(item.id, -1)}
-                            disabled={item.quantity === 1}
-                            className="text-gray-600 disabled:opacity-30"
-                            aria-label="Decrease quantity"
-                          >
-                            <Minus size={16} />
-                          </button>
-
-                          <span className="min-w-5 text-center text-sm font-semibold">
-                            {item.quantity}
-                          </span>
-
-                          <button
-                            onClick={() => updateQuantity(item.id, 1)}
-                            className="text-gray-600"
-                            aria-label="Increase quantity"
-                          >
-                            <Plus size={16} />
-                          </button>
-                        </div>
-
-                        {/* Remove */}
-                        <button
-                          onClick={() => removeItem(item.id)}
-                          className="flex items-center gap-2 text-sm font-medium text-red-500 hover:text-red-700"
-                        >
-                          <Trash2 size={16} />
-                          Remove
-                        </button>
-                      </div>
+                    <div className="flex justify-between py-4 font-bold">
+                        <span>Total</span>
+                        <span>₹{subtotal.toFixed(2)}</span>
                     </div>
 
-                    {/* Price */}
-                    <div className="flex shrink-0 items-center gap-2 sm:flex-col sm:items-end sm:justify-start">
-                      <span className="text-lg font-bold text-gray-900">
-                        {formatPrice(item.price * item.quantity)}
-                      </span>
+                    <Button className="w-full">
+                        Proceed to Checkout
+                    </Button>
 
-                      <span className="text-sm text-gray-400 line-through">
-                        {formatPrice(item.oldPrice * item.quantity)}
-                      </span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <div className="border-t bg-gray-50 p-5">
-                <div className="flex items-center gap-2 text-sm text-gray-600">
-                  <ShieldCheck size={18} className="text-green-600" />
-                  Your shopping information is protected.
                 </div>
-              </div>
-            </section>
-
-            {/* Order Summary */}
-            <aside className="rounded-2xl border bg-white p-5 lg:sticky lg:top-24">
-              <h2 className="text-lg font-bold text-gray-900">
-                Order Summary
-              </h2>
-
-              <div className="mt-5 space-y-4 text-sm">
-                <div className="flex justify-between text-gray-600">
-                  <span>Subtotal</span>
-                  <span>{formatPrice(subtotal)}</span>
-                </div>
-
-                <div className="flex justify-between text-gray-600">
-                  <span>Delivery Charges</span>
-                  <span className={deliveryCharge === 0 ? "text-green-600" : ""}>
-                    {deliveryCharge === 0
-                      ? "FREE"
-                      : formatPrice(deliveryCharge)}
-                  </span>
-                </div>
-
-                <div className="flex justify-between text-green-600">
-                  <span>Product Discount</span>
-                  <span>-{formatPrice(discount)}</span>
-                </div>
-              </div>
-
-              <div className="my-5 border-t border-dashed" />
-
-              <div className="flex justify-between text-lg font-bold text-gray-900">
-                <span>Total Amount</span>
-                <span>{formatPrice(grandTotal)}</span>
-              </div>
-
-              <p className="mt-3 text-xs text-green-600">
-                You save {formatPrice(discount)} on this order.
-              </p>
-
-              <button
-                type="button"
-                onClick={() => alert("Checkout will be implemented later!")}
-                className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3.5 font-semibold text-white transition hover:bg-blue-700"
-              >
-                Proceed to Checkout
-                <ArrowRight size={18} />
-              </button>
-
-              <div className="mt-5 space-y-3 border-t pt-5 text-xs text-gray-500">
-                <p className="flex items-center gap-2">
-                  <Truck size={17} />
-                  Free delivery on eligible orders
-                </p>
-
-                <p className="flex items-center gap-2">
-                  <Tag size={17} />
-                  Secure and easy shopping
-                </p>
-              </div>
-            </aside>
-          </div>
-        )}
-      </div>
-    </main>
-  );
+            </div>
+        </main>
+    );
 }

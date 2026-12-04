@@ -8,6 +8,10 @@ import { Heart, ShoppingCart, Trash2, ArrowLeft } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { useDispatch } from "react-redux";
+import { addToCart } from "@/redux/slice/CartSlice";
+
+
 
 const initialWishlist = [
   {
@@ -132,7 +136,7 @@ export default function WishlistPage() {
                     <Button
                       className="w-full"
                       disabled={!product.inStock}
-                      onClick={() => handleAddToCart(product)}
+        onClick={() => dispatch(addToCart(product))}
                     >
                       <ShoppingCart className="mr-2 h-4 w-4" />
                       {product.inStock ? "Add to Cart" : "Out of Stock"}
